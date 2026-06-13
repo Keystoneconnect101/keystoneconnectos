@@ -1,7 +1,6 @@
 [build]
   command = "node scripts/generate.js"
   publish = "dist"
-  functions = "Netlify/functions"
 
 [[redirects]]
   from = "/app"
