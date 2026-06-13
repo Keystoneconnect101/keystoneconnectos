@@ -803,10 +803,8 @@ function main() {
 
   console.log(`✅ ${count.city} city pages`);
 
-  // Pricing: all projects × top cities (top 12 by population + all with costMult >= 1.1)
-  const pricingCities = CITIES.filter(c =>
-    c.pop >= 80000 || c.costMult >= 1.1 || ['los-angeles','pasadena','irvine','long-beach','santa-monica'].includes(c.slug)
-  );
+  // Pricing: all projects × all cities for full geographic + topical coverage
+  const pricingCities = CITIES;
 
   console.log(`💰 Generating pricing pages (${PROJECTS.length} projects × ${pricingCities.length} cities)…`);
   ensure(path.join(ROOT, 'pricing'));
