@@ -1,786 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Keystone Connect OS</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- React and ReactDOM via CDN -->
-  <script src="https://unpkg.com/react@17/umd/react.development.js" defer></script>
-  <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js" defer></script>
-  <!-- Babel for JSX transformation in the browser -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js" defer></script>
-  <style>
-    /* Custom styles for smooth transitions */
-    .card {
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Verified Contractors in Southern California | Keystone Connect</title>
+<meta name="description" content="Find CSLB-licensed, insured contractors in Los Angeles, Orange County, Ventura, and Inland Empire. Free contractor matching, cost guides, and permit information.">
+<link rel="canonical" href="https://www.keystoneconnect.us">
+<meta property="og:title" content="Find Verified Contractors in Southern California | Keystone Connect">
+<meta property="og:description" content="Find CSLB-licensed, insured contractors in Los Angeles, Orange County, Ventura, and Inland Empire. Free contractor matching, cost guides, and permit information.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.keystoneconnect.us">
+<meta property="og:image" content="https://www.keystoneconnect.us/og-default.png">
+<meta property="og:site_name" content="Keystone Connect">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Find Verified Contractors in Southern California | Keystone Connect">
+<meta name="twitter:description" content="Find CSLB-licensed, insured contractors in Los Angeles, Orange County, Ventura, and Inland Empire. Free contractor matching, cost guides, and permit information.">
+<link rel="icon" href="/favicon.ico">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: { DEFAULT: '#1e3a5f', light: '#2d5282', dark: '#0f2540' },
+          accent: { DEFAULT: '#f59e0b', dark: '#d97706' }
+        }
+      }
     }
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    }
-    .scrollbar-hidden::-webkit-scrollbar {
-      display: none;
-    }
-    .scrollbar-hidden {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+  }
+</script>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; }
+  .prose h2 { font-size:1.5rem; font-weight:700; margin:2rem 0 .75rem; color:#1e3a5f; }
+  .prose h3 { font-size:1.15rem; font-weight:600; margin:1.5rem 0 .5rem; color:#1e3a5f; }
+  .prose p  { line-height:1.75; margin-bottom:1rem; color:#374151; }
+  .prose ul { list-style:disc; padding-left:1.5rem; margin-bottom:1rem; }
+  .prose ul li { margin-bottom:.4rem; color:#374151; }
+  .prose table { width:100%; border-collapse:collapse; margin:1.5rem 0; }
+  .prose table th { background:#1e3a5f; color:#fff; padding:.6rem 1rem; text-align:left; font-size:.9rem; }
+  .prose table td { border:1px solid #e5e7eb; padding:.6rem 1rem; font-size:.9rem; color:#374151; }
+  .prose table tr:nth-child(even) td { background:#f9fafb; }
+  details summary { cursor:pointer; font-weight:600; color:#1e3a5f; padding:.75rem 0; border-bottom:1px solid #e5e7eb; list-style:none; }
+  details summary::-webkit-details-marker { display:none; }
+  details summary::before { content:'+ '; color:#f59e0b; }
+  details[open] summary::before { content:'− '; }
+  details[open] { padding-bottom:.75rem; }
+  details p { margin:.75rem 0 0; color:#374151; line-height:1.7; }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Keystone Connect","url":"https://www.keystoneconnect.us","logo":"https://www.keystoneconnect.us/logo.png","contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"contact@keystoneconnect.us"},"areaServed":["Los Angeles County, CA","Orange County, CA","Ventura County, CA","Inland Empire, CA"],"sameAs":[]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Keystone Connect","description":"Keystone Connect connects Southern California homeowners with verified, CSLB-licensed contractors for all home improvement projects.","url":"https://www.keystoneconnect.us","telephone":"+1-800-555-0100","address":{"@type":"PostalAddress","addressLocality":"Los Angeles","addressRegion":"CA","postalCode":"90001","addressCountry":"US"},"areaServed":["Los Angeles, CA","Orange County, CA","Ventura County, CA","Inland Empire, CA"],"priceRange":"$$"}</script>
 </head>
-<body class="bg-gray-900 text-gray-200 font-sans">
-  <div id="root"></div>
-  <script type="text/babel">
-    // Data keys for localStorage
-    const TEAM_STORAGE_KEY = 'kc_team_members';
-    const TASKS_STORAGE_KEY = 'kc_tasks';
-    const DEALS_STORAGE_KEY = 'kc_deals';
+<body class="bg-gray-50 text-gray-900">
+<header class="bg-brand shadow-md sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <a href="/" class="text-white font-bold text-xl tracking-tight">Keystone Connect</a>
+    <nav class="hidden md:flex gap-6 text-sm text-blue-100">
+      <a href="/cities/" class="hover:text-white">Find Contractors</a>
+      <a href="/pricing/" class="hover:text-white">Project Costs</a>
+      <a href="/guides/" class="hover:text-white">Guides</a>
+      <a href="/permits/" class="hover:text-white">Permits</a>
+      <a href="/faq/" class="hover:text-white">FAQ</a>
+    </nav>
+    <a href="/#verify" class="bg-accent hover:bg-accent-dark text-white text-sm font-semibold px-4 py-2 rounded-lg">Verify a Contractor</a>
+  </div>
+</header>
 
-    // Utility to generate unique IDs
-    const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2);
+<!-- Hero -->
+<section class="bg-brand text-white py-20 px-4">
+  <div class="max-w-4xl mx-auto text-center">
+    <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">Find a Verified Contractor<br>in Southern California</h1>
+    <p class="text-xl text-blue-100 mb-8">Every contractor in our network is verified for an active CSLB license, general liability insurance, and workers' compensation coverage.</p>
+    <form id="verify" class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+      <input type="text" placeholder="Your city (e.g. Pasadena, Irvine...)" class="flex-1 px-4 py-3 rounded-lg text-gray-900 text-base" />
+      <select class="px-4 py-3 rounded-lg text-gray-900 text-base">
+        <option>Project type</option>
+        <option>ADU</option>
+        <option>Kitchen Remodel</option>
+        <option>Bathroom Remodel</option>
+        <option>New Pool</option>
+        <option>Pool Remodel</option>
+        <option>Roof Replacement</option>
+        <option>Room Addition</option>
+        <option>Garage Conversion</option>
+        <option>Deck/Patio</option>
+        <option>Solar</option>
+        <option>HVAC</option>
+        <option>Windows</option>
+        <option>Foundation</option>
+      </select>
+      <button type="submit" class="bg-accent hover:bg-accent-dark font-bold px-6 py-3 rounded-lg transition">Get Free Bids</button>
+    </form>
+    <p class="text-blue-300 text-sm mt-4">No obligation · All contractors CSLB-verified · 100% free</p>
+  </div>
+</section>
 
-    // Pipeline stages for deals
-    const PIPELINE_STAGES = [
-      'New Lead',
-      'Contacted',
-      'Qualified',
-      'Contractor Matching',
-      'In Progress',
-      'Closed Won',
-      'Closed Lost',
-    ];
+<!-- Trust bar -->
+<section class="bg-white border-b border-gray-200 py-6">
+  <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-sm">
+    <div><p class="text-2xl font-extrabold text-brand">CSLB</p><p class="text-gray-500">License Verified</p></div>
+    <div><p class="text-2xl font-extrabold text-brand">$1M+</p><p class="text-gray-500">Liability Insurance</p></div>
+    <div><p class="text-2xl font-extrabold text-brand">WC</p><p class="text-gray-500">Workers' Comp</p></div>
+    <div><p class="text-2xl font-extrabold text-brand">3</p><p class="text-gray-500">Free Bids</p></div>
+  </div>
+</section>
 
-    // Task statuses
-    const TASK_STATUSES = ['To Do', 'In Progress', 'Completed'];
+<!-- Project cost guides -->
+<section class="max-w-5xl mx-auto px-4 py-14">
+  <h2 class="text-2xl font-extrabold text-brand mb-2">2025 Project Cost Guides</h2>
+  <p class="text-gray-500 mb-6">Current Southern California pricing for the most common home improvement projects.</p>
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+    <a href="/pricing/adu-cost-los-angeles.html" class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
+    <p class="font-bold text-brand">ADU Construction</p>
+    <p class="text-sm text-gray-500 mt-1">$80,000 – $120,000 in LA</p>
+    <p class="text-xs text-accent font-medium mt-2">View cost guide →</p>
+  </a>
+  <a href="/pricing/kitchen-remodel-cost-los-angeles.html" class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
+    <p class="font-bold text-brand">Kitchen Remodel</p>
+    <p class="text-sm text-gray-500 mt-1">$15,000 – $250,000 in LA</p>
+    <p class="text-xs text-accent font-medium mt-2">View cost guide →</p>
+  </a>
+  <a href="/pricing/bathroom-remodel-cost-los-angeles.html" class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
+    <p class="font-bold text-brand">Bathroom Remodel</p>
+    <p class="text-sm text-gray-500 mt-1">$5,000 – $120,000 in LA</p>
+    <p class="text-xs text-accent font-medium mt-2">View cost guide →</p>
+  </a>
+  <a href="/pricing/pool-construction-cost-los-angeles.html" class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
+    <p class="font-bold text-brand">Pool Construction</p>
+    <p class="text-sm text-gray-500 mt-1">$40,000 – $350,000 in LA</p>
+    <p class="text-xs text-accent font-medium mt-2">View cost guide →</p>
+  </a>
+  <a href="/pricing/pool-remodel-cost-los-angeles.html" class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
+    <p class="font-bold text-brand">Pool Remodel</p>
+    <p class="text-sm text-gray-500 mt-1">$5,000 – $80,000 in LA</p>
+    <p class="text-xs text-accent font-medium mt-2">View cost guide →</p>
+  </a>
+  <a href="/pricing/roof-replacement-cost-los-angeles.html" class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
+    <p class="font-bold text-brand">Roof Replacement</p>
+    <p class="text-sm text-gray-500 mt-1">$7,000 – $65,000 in LA</p>
+    <p class="text-xs text-accent font-medium mt-2">View cost guide →</p>
+  </a>
+  </div>
+  <a href="/pricing/" class="inline-block mt-6 text-brand font-semibold hover:underline">View all project cost guides →</a>
+</section>
 
-    function App() {
-      const [view, setView] = React.useState('dashboard');
-      const [teamMembers, setTeamMembers] = React.useState([]);
-      const [tasks, setTasks] = React.useState([]);
-      const [deals, setDeals] = React.useState([]);
-      const [filterMember, setFilterMember] = React.useState('');
-      const [searchDeal, setSearchDeal] = React.useState('');
+<!-- Cities -->
+<section class="bg-white border-t border-b border-gray-200 py-14">
+  <div class="max-w-5xl mx-auto px-4">
+    <h2 class="text-2xl font-extrabold text-brand mb-2">Contractors by City</h2>
+    <p class="text-gray-500 mb-6">We cover 120+ cities across LA, Orange, Ventura, and Inland Empire counties.</p>
+    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      <a href="/cities/los-angeles.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Los Angeles</a>
+  <a href="/cities/pasadena.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Pasadena</a>
+  <a href="/cities/irvine.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Irvine</a>
+  <a href="/cities/long-beach.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Long Beach</a>
+  <a href="/cities/santa-monica.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Santa Monica</a>
+  <a href="/cities/huntington-beach.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Huntington Beach</a>
+  <a href="/cities/glendale.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Glendale</a>
+  <a href="/cities/anaheim.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Anaheim</a>
+  <a href="/cities/torrance.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Torrance</a>
+  <a href="/cities/burbank.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Burbank</a>
+  <a href="/cities/corona.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Corona</a>
+  <a href="/cities/thousand-oaks.html" class="bg-white rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-brand hover:shadow hover:text-brand-light transition">Thousand Oaks</a>
+    </div>
+    <a href="/cities/" class="inline-block mt-6 text-brand font-semibold hover:underline">Browse all 120+ cities →</a>
+  </div>
+</section>
 
-      // Load data from localStorage on mount
-      React.useEffect(() => {
-        const storedTeam = JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY) || '[]');
-        const storedTasks = JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY) || '[]');
-        const storedDeals = JSON.parse(localStorage.getItem(DEALS_STORAGE_KEY) || '[]');
-        setTeamMembers(storedTeam);
-        setTasks(storedTasks);
-        setDeals(storedDeals);
-      }, []);
+<!-- Guides -->
+<section class="max-w-5xl mx-auto px-4 py-14">
+  <h2 class="text-2xl font-extrabold text-brand mb-2">Homeowner Guides</h2>
+  <p class="text-gray-500 mb-6">Protect yourself with the right information before hiring any contractor.</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <a href="/guides/questions-to-ask-contractor.html" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition">
+      <span class="text-xs font-semibold text-accent uppercase tracking-wider">Hiring</span>
+      <p class="font-bold text-brand mt-1">Questions to Ask a Contractor Before Hiring</p>
+      <p class="text-sm text-gray-500 mt-1">The 20 most important questions to ask a contractor before signing any contract. Protect y…</p>
+    </a>
+    <a href="/guides/contractor-red-flags.html" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition">
+      <span class="text-xs font-semibold text-accent uppercase tracking-wider">Hiring</span>
+      <p class="font-bold text-brand mt-1">Contractor Red Flags: 15 Warning Signs of a Bad Contractor</p>
+      <p class="text-sm text-gray-500 mt-1">Learn the 15 contractor red flags that signal fraud, unlicensed work, or poor quality. Pro…</p>
+    </a>
+    <a href="/guides/contractor-license-guide.html" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition">
+      <span class="text-xs font-semibold text-accent uppercase tracking-wider">Legal & Licensing</span>
+      <p class="font-bold text-brand mt-1">California Contractor License Guide: How to Verify a CSLB License</p>
+      <p class="text-sm text-gray-500 mt-1">How to verify a California contractor license with the CSLB. Understand license classes, w…</p>
+    </a>
+    <a href="/guides/contractor-payment-schedule.html" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition">
+      <span class="text-xs font-semibold text-accent uppercase tracking-wider">Contracts & Payment</span>
+      <p class="font-bold text-brand mt-1">Contractor Payment Schedule Guide: How and When to Pay</p>
+      <p class="text-sm text-gray-500 mt-1">Learn the right payment schedule for home improvement projects in California. Protect your…</p>
+    </a>
+    <a href="/guides/contractor-markup-guide.html" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition">
+      <span class="text-xs font-semibold text-accent uppercase tracking-wider">Contracts & Payment</span>
+      <p class="font-bold text-brand mt-1">Contractor Markup on Materials: What to Expect in 2025</p>
+      <p class="text-sm text-gray-500 mt-1">What percentage do contractors mark up materials? Industry standards, how to negotiate, an…</p>
+    </a>
+    <a href="/guides/change-order-guide.html" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition">
+      <span class="text-xs font-semibold text-accent uppercase tracking-wider">Contracts & Payment</span>
+      <p class="font-bold text-brand mt-1">Contractor Change Orders: What They Are and How to Manage Them</p>
+      <p class="text-sm text-gray-500 mt-1">Understand contractor change orders — what triggers them, how much they cost, and how to a…</p>
+    </a>
+  </div>
+  <a href="/guides/" class="inline-block mt-6 text-brand font-semibold hover:underline">Browse all guides →</a>
+</section>
 
-      // Persist data to localStorage whenever it changes
-      React.useEffect(() => {
-        localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(teamMembers));
-      }, [teamMembers]);
-      React.useEffect(() => {
-        localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
-      }, [tasks]);
-      React.useEffect(() => {
-        localStorage.setItem(DEALS_STORAGE_KEY, JSON.stringify(deals));
-      }, [deals]);
+<!-- Permit section -->
+<section class="bg-brand-dark text-white py-14">
+  <div class="max-w-5xl mx-auto px-4">
+    <h2 class="text-2xl font-extrabold mb-2">Building Permit Guides</h2>
+    <p class="text-blue-200 mb-6">City-specific permit requirements, costs, and timelines for major Southern California cities.</p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <a href="/permits/los-angeles-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Los Angeles Permits</a>
+      <a href="/permits/pasadena-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Pasadena Permits</a>
+      <a href="/permits/long-beach-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Long Beach Permits</a>
+      <a href="/permits/glendale-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Glendale Permits</a>
+      <a href="/permits/burbank-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Burbank Permits</a>
+      <a href="/permits/santa-monica-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Santa Monica Permits</a>
+      <a href="/permits/torrance-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Torrance Permits</a>
+      <a href="/permits/anaheim-permit-guide.html" class="bg-brand rounded-lg px-4 py-3 text-sm font-medium text-blue-100 hover:text-white hover:bg-brand-light transition">Anaheim Permits</a>
+    </div>
+    <a href="/permits/" class="inline-block mt-6 text-accent font-semibold hover:underline">View all permit guides →</a>
+  </div>
+</section>
 
-      // Handlers for Team Members
-      const addTeamMember = (member) => {
-        setTeamMembers([...teamMembers, { ...member, id: generateId() }]);
-      };
-      const updateTeamMember = (id, updated) => {
-        setTeamMembers(teamMembers.map((m) => (m.id === id ? { ...m, ...updated } : m)));
-      };
-      const removeTeamMember = (id) => {
-        setTeamMembers(teamMembers.filter((m) => m.id !== id));
-        // Also unassign tasks and deals assigned to this member
-        setTasks(tasks.map((t) => (t.assignedMemberId === id ? { ...t, assignedMemberId: '' } : t)));
-        setDeals(deals.map((d) => (d.assignedMemberId === id ? { ...d, assignedMemberId: '' } : d)));
-      };
-
-      // Handlers for Tasks
-      const addTask = (task) => {
-        setTasks([...tasks, { ...task, id: generateId() }]);
-      };
-      const updateTask = (id, updated) => {
-        setTasks(tasks.map((t) => (t.id === id ? { ...t, ...updated } : t)));
-      };
-      const removeTask = (id) => {
-        setTasks(tasks.filter((t) => t.id !== id));
-      };
-
-      // Handlers for Deals
-      const addDeal = (deal) => {
-        setDeals([...deals, { ...deal, id: generateId() }]);
-      };
-      const updateDeal = (id, updated) => {
-        setDeals(deals.map((d) => (d.id === id ? { ...d, ...updated } : d)));
-      };
-      const removeDeal = (id) => {
-        setDeals(deals.filter((d) => d.id !== id));
-      };
-
-      // Dashboard summary counts
-      const totalActiveLeads = deals.filter((d) => !['Closed Won', 'Closed Lost'].includes(d.stage)).length;
-      const dealsInProgress = deals.filter((d) => d.stage === 'In Progress').length;
-      const tasksCompletedToday = tasks.filter((t) => {
-        if (t.status !== 'Completed') return false;
-        const completedDate = new Date(t.completedAt || 0);
-        const now = new Date();
-        return completedDate.toDateString() === now.toDateString();
-      }).length;
-
-      // Filtered deals for search and filter by member
-      const filteredDeals = deals.filter((d) => {
-        const matchesSearch = d.homeownerName.toLowerCase().includes(searchDeal.toLowerCase()) ||
-                              d.address.toLowerCase().includes(searchDeal.toLowerCase());
-        const matchesMember = filterMember ? d.assignedMemberId === filterMember : true;
-        return matchesSearch && matchesMember;
-      });
-
-      return (
-        <div className="min-h-screen flex flex-col">
-          {/* Header */}
-          <header className="bg-gray-800 shadow p-4 flex items-center justify-between">
-            <h1 className="text-xl font-bold text-white">Keystone Connect OS</h1>
-            <nav className="flex space-x-4">
-              <button
-                className={`px-3 py-1 rounded ${view === 'dashboard' ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-300'} hover:bg-indigo-500`}
-                onClick={() => setView('dashboard')}
-              >
-                Dashboard
-              </button>
-              <button
-                className={`px-3 py-1 rounded ${view === 'team' ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-300'} hover:bg-indigo-500`}
-                onClick={() => setView('team')}
-              >
-                Team
-              </button>
-              <button
-                className={`px-3 py-1 rounded ${view === 'tasks' ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-300'} hover:bg-indigo-500`}
-                onClick={() => setView('tasks')}
-              >
-                Tasks
-              </button>
-              <button
-                className={`px-3 py-1 rounded ${view === 'deals' ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-300'} hover:bg-indigo-500`}
-                onClick={() => setView('deals')}
-              >
-                Deals
-              </button>
-            </nav>
-          </header>
-          {/* Content */}
-          <main className="flex-1 overflow-auto p-4">
-            {view === 'dashboard' && (
-              <Dashboard
-                totalActiveLeads={totalActiveLeads}
-                dealsInProgress={dealsInProgress}
-                tasksCompletedToday={tasksCompletedToday}
-              />
-            )}
-            {view === 'team' && (
-              <TeamView
-                members={teamMembers}
-                tasks={tasks}
-                onAdd={addTeamMember}
-                onUpdate={updateTeamMember}
-                onRemove={removeTeamMember}
-              />
-            )}
-            {view === 'tasks' && (
-              <TasksView
-                tasks={tasks}
-                members={teamMembers}
-                onAdd={addTask}
-                onUpdate={updateTask}
-                onRemove={removeTask}
-              />
-            )}
-            {view === 'deals' && (
-              <DealsView
-                deals={filteredDeals}
-                members={teamMembers}
-                onAdd={addDeal}
-                onUpdate={updateDeal}
-                onRemove={removeDeal}
-                searchDeal={searchDeal}
-                setSearchDeal={setSearchDeal}
-                filterMember={filterMember}
-                setFilterMember={setFilterMember}
-              />
-            )}
-          </main>
-        </div>
-      );
-    }
-
-    // Dashboard summary component
-    function Dashboard({ totalActiveLeads, dealsInProgress, tasksCompletedToday }) {
-      return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <SummaryCard title="Active Leads" value={totalActiveLeads} bg="bg-blue-600" />
-          <SummaryCard title="Deals In Progress" value={dealsInProgress} bg="bg-purple-600" />
-          <SummaryCard title="Tasks Completed Today" value={tasksCompletedToday} bg="bg-green-600" />
-        </div>
-      );
-    }
-
-    function SummaryCard({ title, value, bg }) {
-      return (
-        <div className={`card p-6 rounded-lg ${bg} text-white`}> 
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <p className="mt-2 text-3xl font-bold">{value}</p>
-        </div>
-      );
-    }
-
-    // Team view component
-    function TeamView({ members, tasks, onAdd, onUpdate, onRemove }) {
-      const [showForm, setShowForm] = React.useState(false);
-      const [editingMember, setEditingMember] = React.useState(null);
-      const initialForm = { name: '', role: '', focus: '', performanceNotes: '' };
-      const [form, setForm] = React.useState(initialForm);
-
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (editingMember) {
-          onUpdate(editingMember.id, form);
-          setEditingMember(null);
-        } else {
-          onAdd(form);
-        }
-        setForm(initialForm);
-        setShowForm(false);
-      };
-      const handleEdit = (member) => {
-        setEditingMember(member);
-        setForm({ name: member.name, role: member.role, focus: member.focus, performanceNotes: member.performanceNotes });
-        setShowForm(true);
-      };
-      const handleDelete = (id) => {
-        if (confirm('Remove this team member?')) {
-          onRemove(id);
-        }
-      };
-      return (
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold">Team Members</h2>
-            <button
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded"
-              onClick={() => {
-                setEditingMember(null);
-                setForm(initialForm);
-                setShowForm(true);
-              }}
-            >
-              + Add Member
-            </button>
-          </div>
-          {showForm && (
-            <form onSubmit={handleSubmit} className="bg-gray-800 p-4 rounded mb-4 space-y-2">
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Name"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                />
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Role"
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Current Focus"
-                  value={form.focus}
-                  onChange={(e) => setForm({ ...form, focus: e.target.value })}
-                />
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Performance Notes"
-                  value={form.performanceNotes}
-                  onChange={(e) => setForm({ ...form, performanceNotes: e.target.value })}
-                />
-              </div>
-              <div className="flex justify-end space-x-2">
-                <button type="button" className="px-3 py-1 bg-gray-600 text-white rounded" onClick={() => { setShowForm(false); setEditingMember(null); }}>Cancel</button>
-                <button type="submit" className="px-3 py-1 bg-indigo-600 text-white rounded">{editingMember ? 'Update' : 'Add'}</button>
-              </div>
-            </form>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {members.map((member) => {
-              const memberTasks = tasks.filter((t) => t.assignedMemberId === member.id);
-              const completedCount = memberTasks.filter((t) => t.status === 'Completed').length;
-              return (
-                <div key={member.id} className="card bg-gray-800 p-4 rounded">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="text-lg font-semibold">{member.name}</h3>
-                      <p className="text-sm text-gray-400">{member.role}</p>
-                    </div>
-                    <div className="space-x-2">
-                      <button onClick={() => handleEdit(member)} className="text-blue-400 hover:text-blue-300">Edit</button>
-                      <button onClick={() => handleDelete(member.id)} className="text-red-400 hover:text-red-300">Delete</button>
-                    </div>
-                  </div>
-                  {member.focus && <p className="mt-2 text-sm"><strong>Focus:</strong> {member.focus}</p>}
-                  {member.performanceNotes && <p className="text-sm text-gray-400"><strong>Notes:</strong> {member.performanceNotes}</p>}
-                  <div className="mt-2 text-sm text-gray-400">
-                    Tasks Assigned: {memberTasks.length} | Completed: {completedCount}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
-
-    // Tasks view component
-    function TasksView({ tasks, members, onAdd, onUpdate, onRemove }) {
-      const [showForm, setShowForm] = React.useState(false);
-      const [editingTask, setEditingTask] = React.useState(null);
-      const initialForm = { title: '', description: '', priority: 'Low', status: 'To Do', dueDate: '', assignedMemberId: '' };
-      const [form, setForm] = React.useState(initialForm);
-      const [filterMember, setFilterMember] = React.useState('');
-      const [searchTask, setSearchTask] = React.useState('');
-
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (editingTask) {
-          onUpdate(editingTask.id, { ...form });
-          setEditingTask(null);
-        } else {
-          onAdd({ ...form });
-        }
-        setForm(initialForm);
-        setShowForm(false);
-      };
-      const handleEdit = (task) => {
-        setEditingTask(task);
-        setForm({ title: task.title, description: task.description || '', priority: task.priority || 'Low', status: task.status || 'To Do', dueDate: task.dueDate || '', assignedMemberId: task.assignedMemberId || '' });
-        setShowForm(true);
-      };
-      const handleDelete = (id) => {
-        if (confirm('Delete this task?')) onRemove(id);
-      };
-
-      // Drag and drop handlers for tasks
-      const onDragStart = (e, id) => {
-        e.dataTransfer.setData('taskId', id);
-      };
-      const onDrop = (e, status) => {
-        const id = e.dataTransfer.getData('taskId');
-        const task = tasks.find((t) => t.id === id);
-        if (task && task.status !== status) {
-          onUpdate(id, { status });
-          // If moved to Completed, record completion date
-          if (status === 'Completed') {
-            onUpdate(id, { completedAt: new Date().toISOString() });
-          }
-        }
-      };
-
-      const onDragOver = (e) => e.preventDefault();
-
-      // Filtering tasks
-      const filteredTasks = tasks.filter((t) => {
-        const matchesMember = filterMember ? t.assignedMemberId === filterMember : true;
-        const matchesSearch = t.title.toLowerCase().includes(searchTask.toLowerCase());
-        return matchesMember && matchesSearch;
-      });
-
-      return (
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold">Tasks</h2>
-            <button
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded"
-              onClick={() => {
-                setEditingTask(null);
-                setForm(initialForm);
-                setShowForm(true);
-              }}
-            >
-              + Add Task
-            </button>
-          </div>
-          {/* Filters */}
-          <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0 mb-4">
-            <input
-              type="text"
-              placeholder="Search tasks..."
-              className="flex-1 p-2 rounded bg-gray-800 text-white"
-              value={searchTask}
-              onChange={(e) => setSearchTask(e.target.value)}
-            />
-            <select
-              className="p-2 rounded bg-gray-800 text-white"
-              value={filterMember}
-              onChange={(e) => setFilterMember(e.target.value)}
-            >
-              <option value="">All Members</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </select>
-          </div>
-          {showForm && (
-            <form onSubmit={handleSubmit} className="bg-gray-800 p-4 rounded mb-4 space-y-2">
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Title"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  required
-                />
-                <select
-                  className="p-2 rounded bg-gray-700 text-white"
-                  value={form.priority}
-                  onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                >
-                  <option value="Low">Low Priority</option>
-                  <option value="Medium">Medium Priority</option>
-                  <option value="High">High Priority</option>
-                </select>
-                <input
-                  type="date"
-                  className="p-2 rounded bg-gray-700 text-white"
-                  value={form.dueDate}
-                  onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                />
-              </div>
-              <textarea
-                className="w-full p-2 rounded bg-gray-700 text-white"
-                placeholder="Description"
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-              ></textarea>
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <select
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value })}
-                >
-                  {TASK_STATUSES.map((status) => (
-                    <option key={status} value={status}>{status}</option>
-                  ))}
-                </select>
-                <select
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.assignedMemberId}
-                  onChange={(e) => setForm({ ...form, assignedMemberId: e.target.value })}
-                >
-                  <option value="">Unassigned</option>
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>{m.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <button type="button" className="px-3 py-1 bg-gray-600 text-white rounded" onClick={() => { setShowForm(false); setEditingTask(null); }}>Cancel</button>
-                <button type="submit" className="px-3 py-1 bg-indigo-600 text-white rounded">{editingTask ? 'Update' : 'Add'}</button>
-              </div>
-            </form>
-          )}
-          {/* Kanban board */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {TASK_STATUSES.map((status) => (
-              <div key={status} className="bg-gray-800 rounded p-2 flex flex-col" onDragOver={onDragOver} onDrop={(e) => onDrop(e, status)}>
-                <h3 className="text-center font-bold mb-2">{status}</h3>
-                <div className="space-y-2 overflow-auto h-80 scrollbar-hidden">
-                  {filteredTasks
-                    .filter((task) => task.status === status)
-                    .map((task) => (
-                      <div
-                        key={task.id}
-                        draggable
-                        onDragStart={(e) => onDragStart(e, task.id)}
-                        className="card bg-gray-700 p-2 rounded cursor-move"
-                      >
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h4 className="font-semibold">{task.title}</h4>
-                            <p className="text-sm text-gray-300">{task.description}</p>
-                            {task.dueDate && <p className="text-xs text-gray-400 mt-1">Due: {task.dueDate}</p>}
-                            {task.assignedMemberId && <p className="text-xs text-gray-400">Assigned: {members.find((m) => m.id === task.assignedMemberId)?.name || ''}</p>}
-                          </div>
-                          <div className="space-x-2">
-                            <button onClick={() => handleEdit(task)} className="text-blue-400 hover:text-blue-300 text-sm">Edit</button>
-                            <button onClick={() => handleDelete(task.id)} className="text-red-400 hover:text-red-300 text-sm">Delete</button>
-                          </div>
-                        </div>
-                        <div className="mt-2 flex space-x-1 text-xs">
-                          <span className={
-                            task.priority === 'High'
-                              ? 'bg-red-600 text-white px-2 py-0.5 rounded'
-                              : task.priority === 'Medium'
-                              ? 'bg-yellow-600 text-white px-2 py-0.5 rounded'
-                              : 'bg-green-600 text-white px-2 py-0.5 rounded'
-                          }>
-                            {task.priority}
-                          </span>
-                          <span className="bg-gray-600 text-white px-2 py-0.5 rounded">{task.status}</span>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    // Deals view component
-    function DealsView({ deals, members, onAdd, onUpdate, onRemove, searchDeal, setSearchDeal, filterMember, setFilterMember }) {
-      const [showForm, setShowForm] = React.useState(false);
-      const [editingDeal, setEditingDeal] = React.useState(null);
-      const initialForm = {
-        homeownerName: '',
-        address: '',
-        projectType: 'ADU',
-        value: '',
-        assignedMemberId: '',
-        notes: '',
-        lastContact: '',
-        nextFollowUp: '',
-        stage: 'New Lead',
-      };
-      const [form, setForm] = React.useState(initialForm);
-
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (editingDeal) {
-          onUpdate(editingDeal.id, { ...form });
-          setEditingDeal(null);
-        } else {
-          onAdd({ ...form });
-        }
-        setForm(initialForm);
-        setShowForm(false);
-      };
-      const handleEdit = (deal) => {
-        setEditingDeal(deal);
-        setForm({
-          homeownerName: deal.homeownerName,
-          address: deal.address,
-          projectType: deal.projectType,
-          value: deal.value,
-          assignedMemberId: deal.assignedMemberId || '',
-          notes: deal.notes || '',
-          lastContact: deal.lastContact || '',
-          nextFollowUp: deal.nextFollowUp || '',
-          stage: deal.stage,
-        });
-        setShowForm(true);
-      };
-      const handleDelete = (id) => {
-        if (confirm('Delete this deal?')) onRemove(id);
-      };
-      // Drag and drop for deals
-      const onDragStart = (e, id) => {
-        e.dataTransfer.setData('dealId', id);
-      };
-      const onDrop = (e, stage) => {
-        const id = e.dataTransfer.getData('dealId');
-        const deal = deals.find((d) => d.id === id);
-        if (deal && deal.stage !== stage) {
-          onUpdate(id, { stage });
-        }
-      };
-      const onDragOver = (e) => e.preventDefault();
-
-      // Helper to highlight stale deals (last contact > 3 days)
-      const isStale = (deal) => {
-        if (!deal.lastContact) return false;
-        const last = new Date(deal.lastContact);
-        const now = new Date();
-        const diff = (now - last) / (1000 * 60 * 60 * 24);
-        return diff >= 3;
-      };
-
-      return (
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold">Deals / CRM</h2>
-            <button
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded"
-              onClick={() => {
-                setEditingDeal(null);
-                setForm(initialForm);
-                setShowForm(true);
-              }}
-            >
-              + Add Deal
-            </button>
-          </div>
-          {/* Filters */}
-          <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0 mb-4">
-            <input
-              type="text"
-              placeholder="Search deals..."
-              className="flex-1 p-2 rounded bg-gray-800 text-white"
-              value={searchDeal}
-              onChange={(e) => setSearchDeal(e.target.value)}
-            />
-            <select
-              className="p-2 rounded bg-gray-800 text-white"
-              value={filterMember}
-              onChange={(e) => setFilterMember(e.target.value)}
-            >
-              <option value="">All Members</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </select>
-          </div>
-          {showForm && (
-            <form onSubmit={handleSubmit} className="bg-gray-800 p-4 rounded mb-4 space-y-2">
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Homeowner Name"
-                  value={form.homeownerName}
-                  onChange={(e) => setForm({ ...form, homeownerName: e.target.value })}
-                  required
-                />
-                <input
-                  type="text"
-                  className="flex-1 p-2 rounded bg-gray-700 text-white"
-                  placeholder="Address"
-                  value={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <select
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.projectType}
-                  onChange={(e) => setForm({ ...form, projectType: e.target.value })}
-                >
-                  <option value="ADU">ADU</option>
-                  <option value="Remodel">Remodel</option>
-                  <option value="Rebuild">Rebuild</option>
-                  <option value="Other">Other</option>
-                </select>
-                <input
-                  type="number"
-                  step="0.01"
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  placeholder="Est. Value ($)"
-                  value={form.value}
-                  onChange={(e) => setForm({ ...form, value: e.target.value })}
-                />
-                <select
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.assignedMemberId}
-                  onChange={(e) => setForm({ ...form, assignedMemberId: e.target.value })}
-                >
-                  <option value="">Unassigned</option>
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>{m.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <input
-                  type="datetime-local"
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.lastContact}
-                  onChange={(e) => setForm({ ...form, lastContact: e.target.value })}
-                  required
-                />
-                <input
-                  type="datetime-local"
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.nextFollowUp}
-                  onChange={(e) => setForm({ ...form, nextFollowUp: e.target.value })}
-                />
-                <select
-                  className="p-2 rounded bg-gray-700 text-white flex-1"
-                  value={form.stage}
-                  onChange={(e) => setForm({ ...form, stage: e.target.value })}
-                >
-                  {PIPELINE_STAGES.map((stage) => (
-                    <option key={stage} value={stage}>{stage}</option>
-                  ))}
-                </select>
-              </div>
-              <textarea
-                className="w-full p-2 rounded bg-gray-700 text-white"
-                placeholder="Notes"
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              ></textarea>
-              <div className="flex justify-end space-x-2">
-                <button type="button" className="px-3 py-1 bg-gray-600 text-white rounded" onClick={() => { setShowForm(false); setEditingDeal(null); }}>Cancel</button>
-                <button type="submit" className="px-3 py-1 bg-indigo-600 text-white rounded">{editingDeal ? 'Update' : 'Add'}</button>
-              </div>
-            </form>
-          )}
-          {/* Kanban pipeline */}
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
-            {PIPELINE_STAGES.map((stage) => (
-              <div
-                key={stage}
-                className="bg-gray-800 rounded p-2 flex flex-col"
-                onDragOver={onDragOver}
-                onDrop={(e) => onDrop(e, stage)}
-              >
-                <h3 className="text-center font-bold mb-2 text-sm">{stage}</h3>
-                <div className="space-y-2 overflow-auto h-80 scrollbar-hidden">
-                  {deals
-                    .filter((d) => d.stage === stage)
-                    .map((deal) => (
-                      <div
-                        key={deal.id}
-                        draggable
-                        onDragStart={(e) => onDragStart(e, deal.id)}
-                        className={`card bg-gray-700 p-2 rounded cursor-move ${isStale(deal) ? 'border border-red-500' : ''}`}
-                      >
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h4 className="font-semibold">{deal.homeownerName}</h4>
-                            <p className="text-sm text-gray-300">{deal.projectType} – ${deal.value}</p>
-                            {deal.address && <p className="text-xs text-gray-400">{deal.address}</p>}
-                            {deal.assignedMemberId && <p className="text-xs text-gray-400">Assigned: {members.find((m) => m.id === deal.assignedMemberId)?.name || ''}</p>}
-                            {deal.lastContact && <p className="text-xs text-gray-400">Last: {new Date(deal.lastContact).toLocaleString()}</p>}
-                            {deal.nextFollowUp && <p className="text-xs text-gray-400">Next: {new Date(deal.nextFollowUp).toLocaleString()}</p>}
-                          </div>
-                          <div className="space-x-2">
-                            <button onClick={() => handleEdit(deal)} className="text-blue-400 hover:text-blue-300 text-sm">Edit</button>
-                            <button onClick={() => handleDelete(deal.id)} className="text-red-400 hover:text-red-300 text-sm">Delete</button>
-                          </div>
-                        </div>
-                        {deal.notes && <p className="text-xs text-gray-400 mt-1">{deal.notes}</p>}
-                      </div>
-                    ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    ReactDOM.render(<App />, document.getElementById('root'));
-  </script>
+<footer class="bg-brand-dark text-blue-100 mt-16 py-12">
+  <div class="max-w-6xl mx-auto px-4">
+    
+    <div class="grid md:grid-cols-4 gap-8 text-sm">
+      <div>
+        <p class="text-white font-bold text-lg mb-2">Keystone Connect</p>
+        <p>Connecting Southern California homeowners with verified, licensed contractors since 2022.</p>
+      </div>
+      <div>
+        <p class="text-white font-semibold mb-2">Project Costs</p>
+        <ul class="space-y-1">
+          <li><a href="/pricing/adu-cost-los-angeles.html" class="hover:text-white">ADU Cost LA</a></li>
+          <li><a href="/pricing/kitchen-remodel-cost-los-angeles.html" class="hover:text-white">Kitchen Remodel Cost LA</a></li>
+          <li><a href="/pricing/pool-construction-cost-los-angeles.html" class="hover:text-white">Pool Cost LA</a></li>
+          <li><a href="/pricing/" class="hover:text-white">All Project Guides →</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-white font-semibold mb-2">Popular Cities</p>
+        <ul class="space-y-1">
+          <li><a href="/cities/los-angeles.html" class="hover:text-white">Los Angeles</a></li>
+          <li><a href="/cities/pasadena.html" class="hover:text-white">Pasadena</a></li>
+          <li><a href="/cities/irvine.html" class="hover:text-white">Irvine</a></li>
+          <li><a href="/cities/" class="hover:text-white">All Cities →</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-white font-semibold mb-2">Resources</p>
+        <ul class="space-y-1">
+          <li><a href="/guides/contractor-red-flags.html" class="hover:text-white">Contractor Red Flags</a></li>
+          <li><a href="/guides/questions-to-ask-contractor.html" class="hover:text-white">Questions to Ask</a></li>
+          <li><a href="/guides/" class="hover:text-white">All Guides →</a></li>
+          <li><a href="/faq/" class="hover:text-white">FAQ Hub →</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="text-xs text-blue-300 mt-8">© 2026 Keystone Connect. All project cost figures are estimates for informational purposes only and may vary based on site conditions, materials, and contractor pricing. Always obtain multiple bids from licensed CSLB contractors.</p>
+  </div>
+</footer>
 </body>
 </html>
