@@ -8,8 +8,12 @@ const { CITIES }       = require('./data/cities.js');
 const { PROJECTS }     = require('./data/projects.js');
 const { GUIDES }       = require('./data/guides.js');
 const { PERMIT_CITIES }= require('./data/permits.js');
+const { FAQS }         = require('./data/faqs.js');
 
-const ROOT   = path.join(__dirname, '..');
+const PROJECT_ROOT = path.join(__dirname, '..');
+// All generated output goes into a clean dist/ directory that Netlify publishes.
+// This keeps .git, scripts/, and source files out of the deployed bundle.
+const ROOT   = path.join(PROJECT_ROOT, 'dist');
 const SITE   = 'https://www.keystoneconnect.us';
 const BRAND  = 'Keystone Connect';
 const TAGLINE= 'Find Verified Contractors in Southern California';
@@ -49,7 +53,7 @@ function head({ title, desc, canonical, type = 'website', image = '/og-default.p
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${desc}">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -769,6 +773,94 @@ ${footer()}
 </html>`;
 }
 
+// 6b. FAQ PAGES (individual question pages + hub)
+
+function faqPage(faq) {
+  const url   = `/faq/${faq.slug}.html`;
+  const title = `${faq.q} | ${BRAND}`;
+  const desc  = faq.a.length > 155 ? faq.a.slice(0, 152).trim() + '…' : faq.a;
+  const related = (faq.related || [])
+    .map(slug => FAQS.find(f => f.slug === slug))
+    .filter(Boolean);
+
+  return `${head({ title, desc, canonical: `${SITE}${url}`, type: 'article' })}
+${inlineSchema(
+  schemaOrg(),
+  schemaArticle(faq.q, desc, url),
+  schemaBreadcrumb([{ label: 'Home', url: '/' }, { label: 'FAQ', url: '/faq/' }, { label: faq.q, url }]),
+  schemaFAQ([{ q: faq.q, a: faq.a }]),
+)}
+</head>
+<body class="bg-gray-50 text-gray-900">
+${nav()}
+<main class="max-w-3xl mx-auto px-4 py-10">
+  <nav class="text-sm text-gray-500 mb-6">
+    <a href="/" class="hover:text-brand">Home</a> › <a href="/faq/" class="hover:text-brand">FAQ</a> › <span class="text-gray-700">${faq.category}</span>
+  </nav>
+
+  <span class="text-xs font-semibold uppercase tracking-wider text-accent bg-amber-50 px-3 py-1 rounded-full">${faq.category}</span>
+  <h1 class="text-3xl md:text-4xl font-extrabold text-brand mt-3 mb-4">${faq.q}</h1>
+
+  <div class="prose bg-white border border-gray-200 rounded-2xl p-6 mb-8">
+    <p class="text-lg">${faq.a}</p>
+  </div>
+
+  ${related.length ? `<section class="mb-8">
+    <h2 class="text-xl font-bold text-brand mb-3">Related Questions</h2>
+    <div class="grid gap-3">
+      ${related.map(r => `<a href="/faq/${r.slug}.html" class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow transition text-brand-light hover:text-brand font-medium">${r.q} →</a>`).join('\n      ')}
+    </div>
+  </section>` : ''}
+
+  ${ctaBanner(
+    'Need to Hire a Verified Contractor?',
+    'All contractors in our network are CSLB-licensed, insured, and reviewed.',
+    'Find a Contractor →',
+    '/#verify'
+  )}
+</main>
+${footer([{ label: 'Home', url: '/' }, { label: 'FAQ', url: '/faq/' }, { label: faq.category, url }])}
+</body>
+</html>`;
+}
+
+function faqHubPage() {
+  const url = '/faq/';
+  const title = `Contractor & Home Improvement FAQ | ${BRAND}`;
+  const desc  = 'Answers to the most common questions about hiring contractors, permits, ADUs, payments, and avoiding scams in California.';
+  const categories = [...new Set(FAQS.map(f => f.category))];
+
+  const sections = categories.map(cat => {
+    const items = FAQS.filter(f => f.category === cat);
+    return `<section class="mb-8">
+    <h2 class="text-2xl font-bold text-brand mb-3">${cat}</h2>
+    ${items.map(f => `<details class="border-t border-gray-200">
+      <summary>${f.q}</summary>
+      <p>${f.a} <a href="/faq/${f.slug}.html" class="text-brand-light hover:underline font-medium">Read more →</a></p>
+    </details>`).join('\n    ')}
+  </section>`;
+  }).join('\n  ');
+
+  return `${head({ title, desc, canonical: `${SITE}${url}` })}
+${inlineSchema(
+  schemaOrg(),
+  schemaBreadcrumb([{ label: 'Home', url: '/' }, { label: 'FAQ', url }]),
+  schemaFAQ(FAQS.map(f => ({ q: f.q, a: f.a }))),
+)}
+</head>
+<body class="bg-gray-50 text-gray-900">
+${nav()}
+<main class="max-w-3xl mx-auto px-4 py-10">
+  <nav class="text-sm text-gray-500 mb-6"><a href="/" class="hover:text-brand">Home</a> › <span class="text-gray-700">FAQ</span></nav>
+  <h1 class="text-3xl md:text-4xl font-extrabold text-brand mb-3">Frequently Asked Questions</h1>
+  <p class="text-lg text-gray-600 mb-10">Straight answers about hiring contractors, permits, ADUs, payments, and protecting yourself in California.</p>
+  ${sections}
+</main>
+${footer([{ label: 'Home', url: '/' }, { label: 'FAQ', url }])}
+</body>
+</html>`;
+}
+
 // 7. SITEMAP
 
 function sitemap(urls) {
@@ -780,7 +872,16 @@ function sitemap(urls) {
 
 function main() {
   const allUrls = ['/'];
-  let count = { city: 0, pricing: 0, guide: 0, permit: 0 };
+  let count = { city: 0, pricing: 0, guide: 0, permit: 0, faq: 0 };
+
+  // Start from a clean dist/ so removed pages never linger in the deploy.
+  if (fs.existsSync(ROOT)) fs.rmSync(ROOT, { recursive: true, force: true });
+  ensure(ROOT);
+
+  // Copy the CRM single-page app (source lives at /app) into dist/app.
+  console.log('🗂️  Copying CRM app…');
+  ensure(path.join(ROOT, 'app'));
+  fs.copyFileSync(path.join(PROJECT_ROOT, 'app', 'index.html'), path.join(ROOT, 'app', 'index.html'));
 
   console.log('📍 Generating city pages…');
   ensure(path.join(ROOT, 'cities'));
@@ -866,6 +967,17 @@ function main() {
   allUrls.push('/permits/');
   console.log(`✅ ${count.permit} permit pages`);
 
+  console.log('❓ Generating FAQ pages…');
+  ensure(path.join(ROOT, 'faq'));
+  for (const faq of FAQS) {
+    write(path.join(ROOT, 'faq', `${faq.slug}.html`), faqPage(faq));
+    allUrls.push(`/faq/${faq.slug}.html`);
+    count.faq++;
+  }
+  write(path.join(ROOT, 'faq', 'index.html'), faqHubPage());
+  allUrls.push('/faq/');
+  console.log(`✅ ${count.faq} FAQ pages`);
+
   console.log('🏠 Writing homepage…');
   write(path.join(ROOT, 'index.html'), homepage());
   allUrls.push('/');
@@ -876,12 +988,16 @@ function main() {
   console.log('🤖 Writing robots.txt…');
   write(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
-  const total = count.city + count.pricing + count.guide + count.permit;
+  console.log('🎨 Writing favicon…');
+  write(path.join(ROOT, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1e3a5f"/><text x="32" y="44" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#f59e0b" text-anchor="middle">K</text></svg>`);
+
+  const total = count.city + count.pricing + count.guide + count.permit + count.faq;
   console.log(`\n🎉 Done! ${total} pages generated:`);
   console.log(`   City pages:    ${count.city}`);
   console.log(`   Pricing pages: ${count.pricing}`);
   console.log(`   Guide pages:   ${count.guide}`);
   console.log(`   Permit pages:  ${count.permit}`);
+  console.log(`   FAQ pages:     ${count.faq}`);
 }
 
 main();
