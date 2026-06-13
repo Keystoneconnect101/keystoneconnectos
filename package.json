@@ -1,0 +1,12 @@
+{
+  "name": "keystoneconnect-website",
+  "version": "1.0.0",
+  "description": "Keystone Connect public website with AEO-optimized content",
+  "scripts": {
+    "generate": "node scripts/generate.js",
+    "build": "node scripts/generate.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
